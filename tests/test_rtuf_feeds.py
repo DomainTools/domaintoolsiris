@@ -28,7 +28,6 @@ from tests.conftest import (
     do_query_success,
 )
 
-
 FEED_CASES = [
     ("_nod_feed", "nod"),
     ("_nad_feed", "nad"),

@@ -24,7 +24,6 @@ from unittest.mock import MagicMock
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Stub out the phantom.* namespace before the connector is imported
 # ---------------------------------------------------------------------------
@@ -203,7 +202,7 @@ def do_query_capture_args():
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture()
+@pytest.fixture
 def connector():
     """A DomainToolsConnector with minimal config pre-loaded."""
     from domaintools_iris_connector import DomainToolsConnector
@@ -219,7 +218,7 @@ def connector():
     return conn
 
 
-@pytest.fixture()
+@pytest.fixture
 def mock_dt_api(mocker):
     """Patches _get_dt_api on the connector and returns the mock API instance."""
     mock_api = MagicMock()
