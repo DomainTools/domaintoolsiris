@@ -18,7 +18,10 @@ from tests.conftest import make_escalation
 
 class TestIrisDetectBlocklistDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
-        escalations = [make_escalation("id1", "blocked", "b1"), make_escalation("id2", "blocked", "b2")]
+        escalations = [
+            make_escalation("id1", "blocked", "b1"),
+            make_escalation("id2", "blocked", "b2"),
+        ]
         mock_dt_api.iris_detect_escalate_domains.return_value = iter(escalations)
 
         result = connector._iris_detect_blocklist_domains({"watchlist_domain_ids": "id1,id2"})
@@ -30,7 +33,9 @@ class TestIrisDetectBlocklistDomains:
         assert len(ar.get_data()) == 2
 
     def test_returns_success_with_single_id(self, connector, mock_dt_api):
-        mock_dt_api.iris_detect_escalate_domains.return_value = iter([make_escalation("id1", "blocked", "b1")])
+        mock_dt_api.iris_detect_escalate_domains.return_value = iter(
+            [make_escalation("id1", "blocked", "b1")]
+        )
 
         result = connector._iris_detect_blocklist_domains({"watchlist_domain_ids": "id1"})
         ar = connector.last_action_result()

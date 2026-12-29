@@ -21,7 +21,12 @@ class covers all of them instead of seven near-identical files.
 
 import pytest
 
-from tests.conftest import do_query_capture_args, do_query_capture_service, do_query_failure, do_query_success
+from tests.conftest import (
+    do_query_capture_args,
+    do_query_capture_service,
+    do_query_failure,
+    do_query_success,
+)
 
 
 FEED_CASES = [

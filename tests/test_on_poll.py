@@ -13,10 +13,24 @@
 # limitations under the License.
 """Unit tests for _on_poll action."""
 
-HEADERS = ["repo/playbook_name", "event_id", "interval (mins)", "last_run (server time)", "last_run_status", "remarks"]
+HEADERS = [
+    "repo/playbook_name",
+    "event_id",
+    "interval (mins)",
+    "last_run (server time)",
+    "last_run_status",
+    "remarks",
+]
 
 
-def make_playbook(name="local/MyPlaybook", event_id="42", interval="1440", last_run="", last_run_status="", remarks=""):
+def make_playbook(
+    name="local/MyPlaybook",
+    event_id="42",
+    interval="1440",
+    last_run="",
+    last_run_status="",
+    remarks="",
+):
     return [name, event_id, interval, last_run, last_run_status, remarks]
 
 
@@ -33,7 +47,10 @@ class TestOnPoll:
     def test_returns_success_when_list_updated(self, connector):
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: False
         connector._update_scheduled_playbook_list = lambda contents: True
@@ -45,7 +62,10 @@ class TestOnPoll:
     def test_returns_error_when_list_update_fails(self, connector):
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: False
         connector._update_scheduled_playbook_list = lambda contents: False
@@ -59,7 +79,10 @@ class TestOnPoll:
     def test_skips_playbook_when_container_not_found(self, connector):
         pb = make_playbook()
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: (None, "container not found")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            None,
+            "container not found",
+        )
         connector._update_scheduled_playbook_list = lambda contents: True
 
         result = connector._on_poll({})
@@ -71,7 +94,10 @@ class TestOnPoll:
     def test_skips_playbook_when_invalid(self, connector):
         pb = make_playbook()
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (False, "playbook not found")
         connector._update_scheduled_playbook_list = lambda contents: True
 
@@ -83,7 +109,10 @@ class TestOnPoll:
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         run_calls = []
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: True
         connector._run_playbook = lambda data: run_calls.append(data) or True
@@ -99,7 +128,10 @@ class TestOnPoll:
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         run_calls = []
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: False
         connector._run_playbook = lambda data: run_calls.append(data) or True
@@ -113,11 +145,16 @@ class TestOnPoll:
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         saved_contents = []
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: True
         connector._run_playbook = lambda data: False
-        connector._update_scheduled_playbook_list = lambda contents: saved_contents.append(contents) or True
+        connector._update_scheduled_playbook_list = lambda contents: (
+            saved_contents.append(contents) or True
+        )
 
         connector._on_poll({})
 
@@ -128,11 +165,16 @@ class TestOnPoll:
         pb = make_playbook(last_run="2026-01-01 00:00:00")
         saved_contents = []
         connector._get_scheduled_playbooks = lambda: (HEADERS, [pb])
-        connector._get_playbook_monitoring_container = lambda event_id, name: ({"id": "99", "label": "events"}, "")
+        connector._get_playbook_monitoring_container = lambda event_id, name: (
+            {"id": "99", "label": "events"},
+            "",
+        )
         connector._is_playbook_valid = lambda name, label: (True, "")
         connector._check_interval = lambda interval, last_run: True
         connector._run_playbook = lambda data: True
-        connector._update_scheduled_playbook_list = lambda contents: saved_contents.append(contents) or True
+        connector._update_scheduled_playbook_list = lambda contents: (
+            saved_contents.append(contents) or True
+        )
 
         connector._on_poll({})
 

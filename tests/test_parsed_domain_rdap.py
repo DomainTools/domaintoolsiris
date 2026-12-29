@@ -13,7 +13,12 @@
 # limitations under the License.
 """Unit tests for _parsed_domain_rdap action."""
 
-from tests.conftest import do_query_capture_args, do_query_capture_service, do_query_failure, do_query_success
+from tests.conftest import (
+    do_query_capture_args,
+    do_query_capture_service,
+    do_query_failure,
+    do_query_success,
+)
 
 
 class TestParsedDomainRdap:

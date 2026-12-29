@@ -269,7 +269,9 @@ class DomainToolsConnector(BaseConnector):
                 always_sign_api_key=always_sign_api_key,
             )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Unable connect to DomainTools API", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable connect to DomainTools API", e
+            )
 
         try:
             domains = query_args.get("domains")
@@ -340,14 +342,22 @@ class DomainToolsConnector(BaseConnector):
         final_result = []
         for result in results_data:
             result.get("domain_risk").update(
-                {"risk_score_string": self._convert_null_value_to_empty_string(result.get("domain_risk", {}).get("risk_score"))}
+                {
+                    "risk_score_string": self._convert_null_value_to_empty_string(
+                        result.get("domain_risk", {}).get("risk_score")
+                    )
+                }
             )
             final_result.append(result)
 
         # Make the final result sorted in descending order by default
         return sorted(
             final_result,
-            key=lambda d: (0 if d.get("domain_risk", {}).get("risk_score_string") == "" else d.get("domain_risk", {}).get("risk_score")),
+            key=lambda d: (
+                0
+                if d.get("domain_risk", {}).get("risk_score_string") == ""
+                else d.get("domain_risk", {}).get("risk_score")
+            ),
             reverse=True,
         )
 
@@ -515,7 +525,9 @@ class DomainToolsConnector(BaseConnector):
                         "ip": a["address"]["value"],
                         "type": "Host IP",
                         "count": a["address"]["count"],
-                        "count_string": self._convert_null_value_to_empty_string(a["address"]["count"]),
+                        "count_string": self._convert_null_value_to_empty_string(
+                            a["address"]["count"]
+                        ),
                     }
                 )
 
@@ -642,7 +654,9 @@ class DomainToolsConnector(BaseConnector):
             if params["data_updated_after"].lower() == "today":
                 params["data_updated_after"] = datetime.today().strftime("%Y-%m-%d")
             if params["data_updated_after"].lower() == "yesterday":
-                params["data_updated_after"] = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+                params["data_updated_after"] = (datetime.now() - timedelta(days=1)).strftime(
+                    "%Y-%m-%d"
+                )
 
         if "create_date" in param:
             params["create_date"] = param["create_date"]
@@ -656,7 +670,9 @@ class DomainToolsConnector(BaseConnector):
             if params["expiration_date"].lower() == "today":
                 params["expiration_date"] = datetime.today().strftime("%Y-%m-%d")
             if params["expiration_date"].lower() == "yesterday":
-                params["expiration_date"] = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+                params["expiration_date"] = (datetime.now() - timedelta(days=1)).strftime(
+                    "%Y-%m-%d"
+                )
 
         if "status" in param and param["status"].lower() != "any":
             params["active"] = param["status"].lower() == "active"
@@ -727,7 +743,9 @@ class DomainToolsConnector(BaseConnector):
 
     def _run_playbook(self, data: str):
         self.debug_print(f"Running playbook: {data.get('playbook_id')}")
-        response = phantom.requests.post(f"{self._rest_url}playbook_run/", data=json.dumps(data), verify=False)
+        response = phantom.requests.post(
+            f"{self._rest_url}playbook_run/", data=json.dumps(data), verify=False
+        )
         response.raise_for_status()
         if response.json().get("recieved"):
             return True
@@ -898,7 +916,9 @@ class DomainToolsConnector(BaseConnector):
         params = {"query": param.get("domain")}
         action_result = self.add_action_result(ActionResult(params))
 
-        ret_val = self._do_query(self.ACTION_ID_PARSED_DOMAIN_RDAP, action_result, query_args=params)
+        ret_val = self._do_query(
+            self.ACTION_ID_PARSED_DOMAIN_RDAP, action_result, query_args=params
+        )
         self.save_progress(f"Completed {self.ACTION_ID_PARSED_DOMAIN_RDAP} action.")
 
         if not ret_val:
@@ -1024,7 +1044,9 @@ class DomainToolsConnector(BaseConnector):
         total_count = page.response().get("total_count", len(items))
         return items, total_count
 
-    def _parse_detect_response(self, action_result, data, summary_key="domain_count", total_count=None):
+    def _parse_detect_response(
+        self, action_result, data, summary_key="domain_count", total_count=None
+    ):
         if not isinstance(data, list):
             data = list(data)
         action_result.update_data(data)
@@ -1036,7 +1058,9 @@ class DomainToolsConnector(BaseConnector):
 
     def _detect_error(self, action_result, e):
         error_code, error_msg = self._get_error_message_from_exception(e)
-        return action_result.set_status(phantom.APP_ERROR, f"Error Code: {error_code}. Error Message: {error_msg}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"Error Code: {error_code}. Error Message: {error_msg}"
+        )
 
     def _iris_detect_get_new_domains(self, param):
         self.save_progress(f"Starting {self.ACTION_ID_IRIS_DETECT_GET_NEW_DOMAINS} action.")
@@ -1047,7 +1071,9 @@ class DomainToolsConnector(BaseConnector):
                 dt_api.iris_detect_new_domains,
                 monitor_id=param.get("monitor_id"),
                 tlds=[t.strip() for t in param["tlds"].split(",")] if param.get("tlds") else None,
-                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")] if param.get("risk_score_ranges") else None,
+                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")]
+                if param.get("risk_score_ranges")
+                else None,
                 mx_exists=param.get("mx_exists"),
                 discovered_since=param.get("discovered_since"),
                 changed_since=param.get("changed_since"),
@@ -1074,7 +1100,9 @@ class DomainToolsConnector(BaseConnector):
                 dt_api.iris_detect_watched_domains,
                 monitor_id=param.get("monitor_id"),
                 tlds=[t.strip() for t in param["tlds"].split(",")] if param.get("tlds") else None,
-                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")] if param.get("risk_score_ranges") else None,
+                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")]
+                if param.get("risk_score_ranges")
+                else None,
                 mx_exists=param.get("mx_exists"),
                 discovered_since=param.get("discovered_since"),
                 changed_since=param.get("changed_since"),
@@ -1088,7 +1116,9 @@ class DomainToolsConnector(BaseConnector):
                 preview=param.get("preview"),
             )
             ret_val = self._parse_detect_response(action_result, data, total_count=total_count)
-            self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_GET_WATCHED_DOMAINS} action.")
+            self.save_progress(
+                f"Completed {self.ACTION_ID_IRIS_DETECT_GET_WATCHED_DOMAINS} action."
+            )
             return ret_val
         except Exception as e:
             return self._detect_error(action_result, e)
@@ -1102,7 +1132,9 @@ class DomainToolsConnector(BaseConnector):
                 dt_api.iris_detect_ignored_domains,
                 monitor_id=param.get("monitor_id"),
                 tlds=[t.strip() for t in param["tlds"].split(",")] if param.get("tlds") else None,
-                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")] if param.get("risk_score_ranges") else None,
+                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")]
+                if param.get("risk_score_ranges")
+                else None,
                 mx_exists=param.get("mx_exists"),
                 discovered_since=param.get("discovered_since"),
                 changed_since=param.get("changed_since"),
@@ -1116,7 +1148,9 @@ class DomainToolsConnector(BaseConnector):
                 preview=param.get("preview"),
             )
             ret_val = self._parse_detect_response(action_result, data, total_count=total_count)
-            self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_GET_IGNORED_DOMAINS} action.")
+            self.save_progress(
+                f"Completed {self.ACTION_ID_IRIS_DETECT_GET_IGNORED_DOMAINS} action."
+            )
             return ret_val
         except Exception as e:
             return self._detect_error(action_result, e)
@@ -1131,7 +1165,9 @@ class DomainToolsConnector(BaseConnector):
                 monitor_id=param.get("monitor_id"),
                 escalation_types=["google_safe"],
                 tlds=[t.strip() for t in param["tlds"].split(",")] if param.get("tlds") else None,
-                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")] if param.get("risk_score_ranges") else None,
+                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")]
+                if param.get("risk_score_ranges")
+                else None,
                 mx_exists=param.get("mx_exists"),
                 discovered_since=param.get("discovered_since"),
                 changed_since=param.get("changed_since"),
@@ -1145,7 +1181,9 @@ class DomainToolsConnector(BaseConnector):
                 preview=param.get("preview"),
             )
             ret_val = self._parse_detect_response(action_result, data, total_count=total_count)
-            self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_GET_ESCALATED_DOMAINS} action.")
+            self.save_progress(
+                f"Completed {self.ACTION_ID_IRIS_DETECT_GET_ESCALATED_DOMAINS} action."
+            )
             return ret_val
         except Exception as e:
             return self._detect_error(action_result, e)
@@ -1160,7 +1198,9 @@ class DomainToolsConnector(BaseConnector):
                 monitor_id=param.get("monitor_id"),
                 escalation_types=["blocked"],
                 tlds=[t.strip() for t in param["tlds"].split(",")] if param.get("tlds") else None,
-                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")] if param.get("risk_score_ranges") else None,
+                risk_score_ranges=[r.strip() for r in param["risk_score_ranges"].split(",")]
+                if param.get("risk_score_ranges")
+                else None,
                 mx_exists=param.get("mx_exists"),
                 discovered_since=param.get("discovered_since"),
                 changed_since=param.get("changed_since"),
@@ -1174,7 +1214,9 @@ class DomainToolsConnector(BaseConnector):
                 preview=param.get("preview"),
             )
             ret_val = self._parse_detect_response(action_result, data, total_count=total_count)
-            self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_GET_BLOCKLIST_DOMAINS} action.")
+            self.save_progress(
+                f"Completed {self.ACTION_ID_IRIS_DETECT_GET_BLOCKLIST_DOMAINS} action."
+            )
             return ret_val
         except Exception as e:
             return self._detect_error(action_result, e)
@@ -1197,7 +1239,9 @@ class DomainToolsConnector(BaseConnector):
                 limit=param.get("limit"),
                 **kwargs,
             )
-            ret_val = self._parse_detect_response(action_result, data, summary_key="monitor_count", total_count=total_count)
+            ret_val = self._parse_detect_response(
+                action_result, data, summary_key="monitor_count", total_count=total_count
+            )
             self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_GET_MONITORS_LIST} action.")
             return ret_val
         except Exception as e:
@@ -1208,12 +1252,16 @@ class DomainToolsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         try:
             dt_api = self._get_dt_api()
-            watchlist_domain_ids = [i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()]
+            watchlist_domain_ids = [
+                i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()
+            ]
             results = dt_api.iris_detect_escalate_domains(
                 watchlist_domain_ids=watchlist_domain_ids,
                 escalation_type="google_safe",
             )
-            ret_val = self._parse_detect_response(action_result, results, summary_key="escalated_count")
+            ret_val = self._parse_detect_response(
+                action_result, results, summary_key="escalated_count"
+            )
             self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_ESCALATE_DOMAINS} action.")
             return ret_val
         except Exception as e:
@@ -1224,12 +1272,16 @@ class DomainToolsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         try:
             dt_api = self._get_dt_api()
-            watchlist_domain_ids = [i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()]
+            watchlist_domain_ids = [
+                i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()
+            ]
             results = dt_api.iris_detect_escalate_domains(
                 watchlist_domain_ids=watchlist_domain_ids,
                 escalation_type="blocked",
             )
-            ret_val = self._parse_detect_response(action_result, results, summary_key="blocklisted_count")
+            ret_val = self._parse_detect_response(
+                action_result, results, summary_key="blocklisted_count"
+            )
             self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_BLOCKLIST_DOMAINS} action.")
             return ret_val
         except Exception as e:
@@ -1240,12 +1292,16 @@ class DomainToolsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         try:
             dt_api = self._get_dt_api()
-            watchlist_domain_ids = [i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()]
+            watchlist_domain_ids = [
+                i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()
+            ]
             results = dt_api.iris_detect_manage_watchlist_domains(
                 watchlist_domain_ids=watchlist_domain_ids,
                 state="watched",
             )
-            ret_val = self._parse_detect_response(action_result, results, summary_key="watched_count")
+            ret_val = self._parse_detect_response(
+                action_result, results, summary_key="watched_count"
+            )
             self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_WATCH_DOMAINS} action.")
             return ret_val
         except Exception as e:
@@ -1256,12 +1312,16 @@ class DomainToolsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         try:
             dt_api = self._get_dt_api()
-            watchlist_domain_ids = [i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()]
+            watchlist_domain_ids = [
+                i.strip() for i in param.get("watchlist_domain_ids", "").split(",") if i.strip()
+            ]
             results = dt_api.iris_detect_manage_watchlist_domains(
                 watchlist_domain_ids=watchlist_domain_ids,
                 state="ignored",
             )
-            ret_val = self._parse_detect_response(action_result, results, summary_key="ignored_count")
+            ret_val = self._parse_detect_response(
+                action_result, results, summary_key="ignored_count"
+            )
             self.save_progress(f"Completed {self.ACTION_ID_IRIS_DETECT_IGNORE_DOMAINS} action.")
             return ret_val
         except Exception as e:

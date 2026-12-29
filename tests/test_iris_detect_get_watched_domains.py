@@ -18,7 +18,10 @@ from tests.conftest import make_detect_page, make_domain
 
 class TestIrisDetectGetWatchedDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
-        domains = [make_domain("evil.com", state="watched", domain_id="id1"), make_domain("phish.net", state="watched", domain_id="id2")]
+        domains = [
+            make_domain("evil.com", state="watched", domain_id="id1"),
+            make_domain("phish.net", state="watched", domain_id="id2"),
+        ]
         mock_dt_api.iris_detect_watched_domains.return_value = make_detect_page(domains)
 
         result = connector._iris_detect_get_watched_domains({})

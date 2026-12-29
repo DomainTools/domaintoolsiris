@@ -18,7 +18,10 @@ from tests.conftest import make_domain
 
 class TestIrisDetectWatchDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
-        domains = [make_domain("watch1.com", state="watched", domain_id="id1"), make_domain("watch2.net", state="watched", domain_id="id2")]
+        domains = [
+            make_domain("watch1.com", state="watched", domain_id="id1"),
+            make_domain("watch2.net", state="watched", domain_id="id2"),
+        ]
         mock_dt_api.iris_detect_manage_watchlist_domains.return_value = iter(domains)
 
         result = connector._iris_detect_watch_domains({"watchlist_domain_ids": "id1,id2"})
@@ -30,7 +33,9 @@ class TestIrisDetectWatchDomains:
         assert len(ar.get_data()) == 2
 
     def test_returns_success_with_single_id(self, connector, mock_dt_api):
-        mock_dt_api.iris_detect_manage_watchlist_domains.return_value = iter([make_domain("watch1.com", state="watched", domain_id="id1")])
+        mock_dt_api.iris_detect_manage_watchlist_domains.return_value = iter(
+            [make_domain("watch1.com", state="watched", domain_id="id1")]
+        )
 
         result = connector._iris_detect_watch_domains({"watchlist_domain_ids": "id1"})
         ar = connector.last_action_result()
@@ -79,7 +84,9 @@ class TestIrisDetectWatchDomains:
         assert kwargs["watchlist_domain_ids"] == ["id1", "id2", "id3"]
 
     def test_domain_data_stored_correctly(self, connector, mock_dt_api):
-        domain = make_domain("watched.com", state="watched", domain_id="w99", discovered_date="2026-01-01T00:00:00Z")
+        domain = make_domain(
+            "watched.com", state="watched", domain_id="w99", discovered_date="2026-01-01T00:00:00Z"
+        )
         mock_dt_api.iris_detect_manage_watchlist_domains.return_value = iter([domain])
 
         connector._iris_detect_watch_domains({"watchlist_domain_ids": "w99"})
@@ -102,7 +109,9 @@ class TestIrisDetectWatchDomains:
         assert ar.get_summary()["watched_count"] == 5
 
     def test_returns_error_on_api_exception(self, connector, mock_dt_api):
-        mock_dt_api.iris_detect_manage_watchlist_domains.side_effect = Exception("service unavailable")
+        mock_dt_api.iris_detect_manage_watchlist_domains.side_effect = Exception(
+            "service unavailable"
+        )
 
         result = connector._iris_detect_watch_domains({"watchlist_domain_ids": "id1"})
         ar = connector.last_action_result()

@@ -15,7 +15,12 @@
 
 from datetime import datetime, timedelta
 
-from tests.conftest import do_query_capture_args, do_query_capture_service, do_query_failure, do_query_success
+from tests.conftest import (
+    do_query_capture_args,
+    do_query_capture_service,
+    do_query_failure,
+    do_query_success,
+)
 
 
 class TestPivotAction:
@@ -72,7 +77,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "data_updated_after": "today"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "data_updated_after": "today"}
+        )
 
         assert calls[0]["data_updated_after"] == datetime.today().strftime("%Y-%m-%d")
 
@@ -80,7 +87,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "data_updated_after": "yesterday"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "data_updated_after": "yesterday"}
+        )
 
         expected = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
         assert calls[0]["data_updated_after"] == expected
@@ -89,7 +98,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "create_date": "today"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "create_date": "today"}
+        )
 
         assert calls[0]["create_date"] == datetime.today().strftime("%Y-%m-%d")
 
@@ -97,7 +108,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "expiration_date": "today"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "expiration_date": "today"}
+        )
 
         assert calls[0]["expiration_date"] == datetime.today().strftime("%Y-%m-%d")
 
@@ -113,7 +126,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "status": "inactive"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "status": "inactive"}
+        )
 
         assert calls[0]["active"] is False
 
@@ -129,7 +144,9 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "first_seen_within": "30"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "first_seen_within": "30"}
+        )
 
         assert calls[0]["first_seen_within"] == "30"
 
@@ -137,6 +154,8 @@ class TestPivotAction:
         fake, calls = do_query_capture_args()
         connector._do_query = fake
 
-        connector._pivot_action({"pivot_type": "ip", "query_value": "1.2.3.4", "create_date_within": "7"})
+        connector._pivot_action(
+            {"pivot_type": "ip", "query_value": "1.2.3.4", "create_date_within": "7"}
+        )
 
         assert calls[0]["create_date_within"] == "7"

@@ -13,13 +13,20 @@
 # limitations under the License.
 """Unit tests for _domain_investigate action."""
 
-from tests.conftest import do_query_capture_args, do_query_capture_service, do_query_failure, do_query_success
+from tests.conftest import (
+    do_query_capture_args,
+    do_query_capture_service,
+    do_query_failure,
+    do_query_success,
+)
 
 
 class TestDomainInvestigate:
     def test_returns_success_with_results(self, connector):
         connector._domains = ["evil.com"]
-        connector._do_query = do_query_success({"domain": "evil.com", "domain_risk": {"risk_score": 90}})
+        connector._do_query = do_query_success(
+            {"domain": "evil.com", "domain_risk": {"risk_score": 90}}
+        )
 
         result = connector._domain_investigate({})
         ar = connector.last_action_result()

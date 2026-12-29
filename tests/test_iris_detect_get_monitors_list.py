@@ -96,7 +96,9 @@ class TestIrisDetectGetMonitorsList:
         assert "datetime_counts_since" not in kwargs
 
     def test_monitor_data_stored_correctly(self, connector, mock_dt_api):
-        monitor = make_monitor("mybrand", "mon42", state="active", status="completed", created_by="admin")
+        monitor = make_monitor(
+            "mybrand", "mon42", state="active", status="completed", created_by="admin"
+        )
         mock_dt_api.iris_detect_monitors.return_value = make_detect_page([monitor])
 
         connector._iris_detect_get_monitors_list({})

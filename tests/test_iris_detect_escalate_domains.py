@@ -18,7 +18,10 @@ from tests.conftest import make_escalation
 
 class TestIrisDetectEscalateDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
-        escalations = [make_escalation("id1", "google_safe", "e1"), make_escalation("id2", "google_safe", "e2")]
+        escalations = [
+            make_escalation("id1", "google_safe", "e1"),
+            make_escalation("id2", "google_safe", "e2"),
+        ]
         mock_dt_api.iris_detect_escalate_domains.return_value = iter(escalations)
 
         result = connector._iris_detect_escalate_domains({"watchlist_domain_ids": "id1,id2"})
@@ -30,7 +33,9 @@ class TestIrisDetectEscalateDomains:
         assert len(ar.get_data()) == 2
 
     def test_returns_success_with_single_id(self, connector, mock_dt_api):
-        mock_dt_api.iris_detect_escalate_domains.return_value = iter([make_escalation("id1", "google_safe", "e1")])
+        mock_dt_api.iris_detect_escalate_domains.return_value = iter(
+            [make_escalation("id1", "google_safe", "e1")]
+        )
 
         result = connector._iris_detect_escalate_domains({"watchlist_domain_ids": "id1"})
         ar = connector.last_action_result()

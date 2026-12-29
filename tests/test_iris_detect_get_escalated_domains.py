@@ -19,8 +19,18 @@ from tests.conftest import make_detect_page, make_domain
 class TestIrisDetectGetEscalatedDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
         domains = [
-            make_domain("evil.com", state="watched", domain_id="id1", escalations=[{"escalation_type": "google_safe", "id": "e1"}]),
-            make_domain("phish.net", state="watched", domain_id="id2", escalations=[{"escalation_type": "google_safe", "id": "e2"}]),
+            make_domain(
+                "evil.com",
+                state="watched",
+                domain_id="id1",
+                escalations=[{"escalation_type": "google_safe", "id": "e1"}],
+            ),
+            make_domain(
+                "phish.net",
+                state="watched",
+                domain_id="id2",
+                escalations=[{"escalation_type": "google_safe", "id": "e2"}],
+            ),
         ]
         mock_dt_api.iris_detect_watched_domains.return_value = make_detect_page(domains)
 
@@ -102,7 +112,9 @@ class TestIrisDetectGetEscalatedDomains:
             state="watched",
             risk_score=95,
             domain_id="esc1",
-            escalations=[{"escalation_type": "google_safe", "id": "e99", "created": "2026-01-01T00:00:00Z"}],
+            escalations=[
+                {"escalation_type": "google_safe", "id": "e99", "created": "2026-01-01T00:00:00Z"}
+            ],
         )
         mock_dt_api.iris_detect_watched_domains.return_value = make_detect_page([domain])
 

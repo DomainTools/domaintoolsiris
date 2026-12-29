@@ -18,7 +18,10 @@ from tests.conftest import make_detect_page, make_domain
 
 class TestIrisDetectGetIgnoredDomains:
     def test_returns_success_with_results(self, connector, mock_dt_api):
-        domains = [make_domain("fp1.com", state="ignored", domain_id="id1"), make_domain("fp2.net", state="ignored", domain_id="id2")]
+        domains = [
+            make_domain("fp1.com", state="ignored", domain_id="id1"),
+            make_domain("fp2.net", state="ignored", domain_id="id2"),
+        ]
         mock_dt_api.iris_detect_ignored_domains.return_value = make_detect_page(domains)
 
         result = connector._iris_detect_get_ignored_domains({})
@@ -94,7 +97,9 @@ class TestIrisDetectGetIgnoredDomains:
         assert kwargs["include_domain_data"] is False
 
     def test_domain_data_stored_correctly(self, connector, mock_dt_api):
-        domain = make_domain("ignored.com", state="ignored", risk_score=15, domain_id="ig1", tld="com")
+        domain = make_domain(
+            "ignored.com", state="ignored", risk_score=15, domain_id="ig1", tld="com"
+        )
         mock_dt_api.iris_detect_ignored_domains.return_value = make_detect_page([domain])
 
         connector._iris_detect_get_ignored_domains({})
